@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Search by Document Number — Lost & Found ZW{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <div class="bg-white rounded-lg shadow p-6">
+    <h1 class="text-xl font-semibold text-slate-800 mb-3">Find a document by number</h1>
+    <p class="text-sm text-slate-500 mb-4">Enter the document number exactly (for example: AB1234567). If one match is found you will be taken to the details page.</p>
+
+    <form method="get" class="flex gap-3 items-center">
+      <label for="q" class="sr-only">Document number</label>
+      <input id="q" name="q" value="{{ q }}" placeholder="Enter document number"
+             class="flex-1 rounded-lg border border-gray-200 bg-white px-4 py-2 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-200" autofocus required />
+      <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg">Search</button>
+    </form>
+
+    {% if q %}
+      <div class="mt-4">
+        {% if not_found %}
+          <div class="bg-red-50 border border-red-100 text-red-700 p-3 rounded">
+            No document with number <span class="font-semibold">{{ q }}</span> was found. Please check the number and try again.
+          </div>
+
+        {% elif matches %}
+          <div class="bg-yellow-50 border border-yellow-100 text-yellow-800 p-3 rounded">
+            Multiple documents found with number <span class="font-semibold">{{ q }}</span>. Choose one:
+            <ul class="mt-2 space-y-2">
+              {% for doc in matches %}
+                <li>
+                  <a href="{% url 'found:found_detail' doc.pk %}" class="text-indigo-600 hover:underline">
+                    {% if doc.document_type %}{{ doc.document_type.name|default:doc.document_type }}{% else %}Found Document{% endif %}
+                    — {{ doc.name_on_document|default:"(no name)" }} — {{ doc.location_found }} — {{ doc.created_at|date:"d M Y" }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

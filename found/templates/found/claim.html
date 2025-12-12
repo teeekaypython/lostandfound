@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Claim Your Document — Lost & Found ZW{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-10">
+  <a href="{% url 'found:found_detail' doc.pk %}" class="inline-flex items-center gap-2 text-slate-600 mb-4">
+    &larr; Back
+  </a>
+
+  <div class="bg-gradient-to-r from-sky-600 to-indigo-700 text-white rounded-lg p-6 mb-6">
+    <h1 class="text-2xl font-semibold">Claim Your Document</h1>
+    <p class="mt-1 text-sky-100 text-sm">Step 1 of 2: Confirm document details & pay to unlock collection information.</p>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <!-- Minimal Document Info: Name + Document Number -->
+    <div class="mb-6">
+      <h3 class="text-sm text-slate-500 mb-2 flex items-center gap-2">
+        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-7 9a7 7 0 0 1 14 0" />
+        </svg>
+        Name on Document
+      </h3>
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <p class="text-lg font-semibold text-slate-800">{{ doc.name_on_document|default:"—" }}</p>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="text-sm text-slate-500 mb-2 flex items-center gap-2">
+        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7L12 2 3 7z"/>
+        </svg>
+        Document Number
+      </h3>
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <p class="text-lg font-semibold text-slate-800">{{ doc.document_number|default:"—" }}</p>
+      </div>
+    </div>
+
+    <!-- Payment Summary -->
+    <h3 class="font-semibold mb-3 flex items-center gap-2">
+      <svg class="w-5 h-5 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+              d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8l2.8-2.8M17 7l2.8-2.8"/>
+      </svg>
+      Payment Summary
+    </h3>
+
+    <form action="{% url 'found:claim_pay' doc.pk %}" method="post">
+      {% csrf_token %}
+      <div class="bg-green-50 border border-green-100 p-4 rounded mb-4">
+        <div class="flex justify-between">
+          <div>Finder's Reward</div>
+          <div class="font-medium">${{ finder_reward }}</div>
+        </div>
+        <div class="flex justify-between mt-2">
+          <div>Service Fee</div>
+          <div class="font-medium">${{ service_fee }}</div>
+        </div>
+        <hr class="my-3 border-green-200">
+        <div class="flex justify-between font-semibold text-lg">
+          <div>Total Amount</div>
+          <div>${{ total_amount }}</div>
+        </div>
+      </div>
+
+      <input type="hidden" name="finder_reward" value="{{ finder_reward }}">
+      <input type="hidden" name="service_fee" value="{{ service_fee }}">
+
+      <p class="text-sm text-slate-500 mb-4">
+        Once payment is received, full collection details (police station and exact location) will be made available.
+      </p>
+
+      <!-- Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="submit"
+                class="w-full sm:w-auto inline-flex justify-center items-center px-4 py-3 bg-blue-600 text-white rounded-lg font-semibold">
+          Continue to Payment
+        </button>
+
+        <a href="{% url 'found:found_detail' doc.pk %}"
+           class="w-full sm:w-auto inline-flex justify-center items-center px-4 py-3 border border-emerald-700 text-emerald-700 rounded-lg bg-white">
+          Cancel & Return
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

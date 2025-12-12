@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Payment Result — Lost & Found ZW{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4">
+  <div class="bg-white rounded-lg shadow p-6 mt-6">
+    {% if reference %}
+      <h2 class="text-xl font-semibold text-slate-800">Payment started</h2>
+      <p class="mt-2 text-slate-600">Reference: <strong>{{ reference }}</strong></p>
+      <p class="mt-4">If the payment is successful Paynow will notify our server and the document will be marked as claimed.</p>
+    {% else %}
+      <h2 class="text-xl font-semibold text-slate-800">Payment flow completed</h2>
+      <p class="mt-2 text-slate-600">We'll update the document status when Paynow confirms the payment.</p>
+    {% endif %}
+
+    <a href="{% url 'found:home' %}" class="inline-block mt-6 bg-emerald-600 text-white px-4 py-2 rounded">Return to Home</a>
+  </div>
+</div>
+{% endblock %}

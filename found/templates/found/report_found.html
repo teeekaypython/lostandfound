@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% block title %}Report Found Document — Lost & Found ZW{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4">
+  <div class="bg-white rounded-lg shadow overflow-hidden mt-6">
+    <!-- header -->
+    <div class="bg-gradient-to-r from-green-400 to-emerald-600 text-white p-6 rounded-t-lg flex items-center gap-4">
+      <div class="flex items-center justify-center w-14 h-14 rounded-full bg-white/10 text-white">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M9 12h6m-3-3v6M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7L12 2 3 7z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-2xl font-semibold leading-tight">Report Found Document</h1>
+        <p class="mt-1 text-green-100">Register a document you found to help the owner recover it.</p>
+      </div>
+    </div>
+
+    <!-- form body -->
+    <div class="p-6">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Document Type -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.document_type.label }}</label>
+            {{ form.document_type }}
+            {% if form.document_type.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.document_type.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Document Number -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.document_number.label }}</label>
+            {{ form.document_number }}
+            {% if form.document_number.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.document_number.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Name on Document (full width) -->
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.name_on_document.label }}</label>
+            {{ form.name_on_document }}
+            {% if form.name_on_document.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.name_on_document.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Photo upload: left column -->
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.document_photo.label }}</label>
+
+            <!-- styled dropzone container -->
+            <div class="relative">
+              <div id="photo-dropzone" class="group relative rounded-lg border-2 border-dashed border-gray-300 bg-white/50 p-8 text-center cursor-pointer hover:border-emerald-400 transition">
+                <!-- visible content -->
+                <div class="flex flex-col items-center justify-center gap-3">
+                  <svg class="w-10 h-10 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 3v10M8 7l4-4 4 4M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  </svg>
+                  <div class="text-sm text-gray-500">Click to upload photo</div>
+                  <div class="text-xs text-gray-400">JPEG, PNG — max 5MB</div>
+                </div>
+
+                <!-- native file input sits over the dropzone but is invisible (from forms.py we added styles) -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <!-- Render the file input raw (widget is absolute/opacity-0); pointer events are enabled on it -->
+                  {{ form.document_photo }}
+                </div>
+              </div>
+
+              <!-- preview area (hidden until image selected) -->
+              <div id="photo-preview-wrapper" class="mt-4 hidden">
+                <p class="text-sm text-slate-500 mb-2">Preview:</p>
+                <img id="photo-preview" src="" alt="Preview" class="w-full md:w-72 h-44 object-cover rounded border" />
+              </div>
+
+              {% if form.document_photo.errors %}
+                <p class="text-red-600 text-sm mt-2">{{ form.document_photo.errors|join:', ' }}</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Location found -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.location_found.label }}</label>
+            {{ form.location_found }}
+            {% if form.location_found.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.location_found.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Date found -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.date_found.label }}</label>
+            <div class="relative">
+              {{ form.date_found }}
+              <div class="absolute right-3 top-3 text-gray-400 pointer-events-none">📅</div>
+            </div>
+            {% if form.date_found.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.date_found.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Date of birth (DOB) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.date_of_birth.label }}</label>
+            <div class="relative">
+              {{ form.date_of_birth }}
+              <div class="absolute right-3 top-3 text-gray-400 pointer-events-none">🎂</div>
+            </div>
+            {% if form.date_of_birth.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.date_of_birth.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Finder's name -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.finders_name.label }}</label>
+            {{ form.finders_name }}
+            {% if form.finders_name.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.finders_name.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Finder's phone -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.finders_phone.label }}</label>
+            {{ form.finders_phone }}
+            {% if form.finders_phone.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.finders_phone.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Police station (full width) -->
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.police_station.label }}</label>
+            {{ form.police_station }}
+            {% if form.police_station.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.police_station.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Receiving officer -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.receiving_officer_name.label }}</label>
+            {{ form.receiving_officer_name }}
+            {% if form.receiving_officer_name.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.receiving_officer_name.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Badge number -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.badge_number.label }}</label>
+            {{ form.badge_number }}
+            {% if form.badge_number.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.badge_number.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Additional notes full width -->
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.additional_notes.label }}</label>
+            {{ form.additional_notes }}
+            {% if form.additional_notes.errors %}
+              <p class="text-red-600 text-sm mt-1">{{ form.additional_notes.errors|join:', ' }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end gap-3">
+          <a href="{% url 'found:home' %}" class="px-4 py-2 rounded border text-slate-700">Cancel</a>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg shadow">
+            Register Found Document
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+(function(){
+  // file input and preview
+  const input = document.getElementById('id_document_photo');
+  const previewWrapper = document.getElementById('photo-preview-wrapper');
+  const previewImg = document.getElementById('photo-preview');
+  const dropzone = document.getElementById('photo-dropzone');
+
+  if (!input) return;
+
+  // When user selects a file
+  input.addEventListener('change', function(e){
+    const file = this.files && this.files[0];
+    if (!file) {
+      previewWrapper.classList.add('hidden');
+      previewImg.src = '';
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      previewWrapper.classList.add('hidden');
+      previewImg.src = '';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    previewImg.src = url;
+    previewWrapper.classList.remove('hidden');
+  });
+
+  // Make clicking the dropzone trigger the hidden input
+  dropzone.addEventListener('click', function(){
+    input.click();
+  });
+
+  // Optional: support drag & drop
+  dropzone.addEventListener('dragover', function(e){
+    e.preventDefault();
+    dropzone.classList.add('border-emerald-400', 'bg-emerald-50');
+  });
+  dropzone.addEventListener('dragleave', function(){
+    dropzone.classList.remove('border-emerald-400', 'bg-emerald-50');
+  });
+  dropzone.addEventListener('drop', function(e){
+    e.preventDefault();
+    dropzone.classList.remove('border-emerald-400', 'bg-emerald-50');
+    const dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length) {
+      input.files = dt.files;
+      const ev = new Event('change');
+      input.dispatchEvent(ev);
+    }
+  });
+})();
+</script>
+{% endblock %}
+{% endblock %}

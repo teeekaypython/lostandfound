@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}{{ doc_type_display }} — {{ doc.name_on_document|default:"Found Document" }} — Lost & Found ZW{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+  <div class="bg-white border border-gray-100 p-6 rounded-lg shadow-sm">
+
+    <!-- HEADER: document type + number + status -->
+    <div class="flex items-start justify-between gap-4 mb-6">
+      <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-md bg-sky-50 flex items-center justify-center text-sky-600">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                  d="M7 7h6l4 4v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                  d="M13 7V3"></path>
+          </svg>
+        </div>
+
+        <div>
+          <div class="text-sm text-slate-500">Document</div>
+          <div class="text-2xl font-semibold text-slate-800">{{ doc_type_display }}</div>
+          {% if doc.document_number %}
+            <div class="text-sm text-slate-500 mt-1">Number: <span class="font-medium text-slate-700">{{ doc.document_number }}</span></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="text-right">
+        <div class="inline-flex items-center px-3 py-1 rounded-full bg-white/90 text-emerald-700 text-sm font-medium">
+          {{ doc.status|default:"Available" }}
+        </div>
+        <div class="text-xs text-slate-400 mt-2">Reported: {{ doc.created_at|date:"d M Y, H:i" }}</div>
+      </div>
+    </div>
+
+    <!-- PHOTO + summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <div class="md:col-span-1">
+        {% if doc.photo %}
+          <img src="{{ doc.photo.url }}" alt="Document photo" class="w-full h-48 object-cover rounded-md border">
+        {% else %}
+          <div class="w-full h-48 bg-slate-50 rounded-md border flex items-center justify-center text-slate-400">No image</div>
+        {% endif %}
+      </div>
+
+      <div class="md:col-span-2">
+        <h3 class="text-lg font-semibold text-slate-700">{{ doc.name_on_document|default:"—" }}</h3>
+        <p class="text-sm text-slate-500 mt-2">{{ doc.description|default:"No additional description provided."|linebreaks }}</p>
+
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-gray-50 p-3 rounded-md">
+            <div class="text-xs text-slate-500">Date of Birth</div>
+            <div class="mt-1 text-sm font-medium text-slate-700">
+              {% if doc.date_of_birth %}{{ doc.date_of_birth|date:"F j, Y" }}{% else %}&mdash;{% endif %}
+            </div>
+          </div>
+
+          <div class="bg-gray-50 p-3 rounded-md">
+            <div class="text-xs text-slate-500">Location Found</div>
+            <div class="mt-1 text-sm font-medium text-slate-700">{{ doc.location_found|default:"—" }}</div>
+          </div>
+
+          <div class="bg-gray-50 p-3 rounded-md">
+            <div class="text-xs text-slate-500">Police Station</div>
+            <div class="mt-1 text-sm font-medium text-slate-700">
+              {% if doc.police_station %}{{ doc.police_station.name }}{% else %}&mdash;{% endif %}
+            </div>
+          </div>
+
+          <div class="bg-gray-50 p-3 rounded-md">
+            <div class="text-xs text-slate-500">Reported by (user)</div>
+            <div class="mt-1 text-sm font-medium text-slate-700">
+              {% if doc.reported_by %}{{ doc.reported_by.get_username }}{% else %}—{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- METADATA -->
+    <div class="bg-slate-50 border p-4 rounded-md mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-slate-600">
+        <div>Created: <span class="text-slate-800">{{ doc.created_at|date:"d M Y, H:i" }}</span></div>
+        <div>Last updated: <span class="text-slate-800">{{ doc.updated_at|date:"d M Y, H:i" }}</span></div>
+        <div>Type ID:
+          <span class="text-slate-800">
+            {% if doc.document_type %}
+              {{ doc.document_type.id }}
+            {% else %}
+              &mdash;
+            {% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS: claim / return -->
+    <div class="flex items-center gap-3">
+      <a href="{% url 'found:claim_document' doc.pk %}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+        Claim / Pay
+      </a>
+
+      <a href="{% url 'found:home' %}" class="inline-flex items-center px-4 py-2 bg-white border rounded-md text-slate-700">
+        Return to Home
+      </a>
+
+      <a href="{% url 'found:search_found' %}?q={{ doc.document_number }}" class="inline-flex items-center px-4 py-2 border rounded-md text-slate-700">
+        Search same number
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

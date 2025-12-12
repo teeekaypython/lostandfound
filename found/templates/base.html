@@ -1,0 +1,141 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{% block title %}Lost & Found Documents{% endblock %}</title>
+
+    <!-- Tailwind Play CDN (development) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- favicon (optional) -->
+    <link rel="icon" href="{% static 'images/favicon.ico' %}">
+
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+<header class="w-full" style="background-color: #153E8A;">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="h-16 flex items-center justify-between gap-6">
+
+      <!-- Left: logo + brand -->
+      {% if user.is_authenticated %}
+        <a href="{% url 'found:home' %}" class="flex items-center gap-3 text-white">
+      {% else %}
+        <a href="{% url 'found:search_found' %}" class="flex items-center gap-3 text-white">
+      {% endif %}
+        <div class="flex items-center justify-center w-10 h-10 rounded-md bg-white/10">
+          <svg class="w-6 h-6 text-yellow-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+               xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M12 2l7 3v5c0 5.25-3.5 9.75-7 11-3.5-1.25-7-5.75-7-11V5l7-3z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M12 7v5l3 2"></path>
+          </svg>
+        </div>
+        <span class="font-semibold text-white text-lg select-none">Lost & Found Documents</span>
+      </a>
+
+      <!-- Center: navigation (stretched across available width) -->
+      <nav class="flex-1 px-6 min-w-0">
+        <!-- flex-nowrap prevents nav wrapping; overflow-x-auto is a safety so items never break layout
+             overflow-y-hidden prevents the unwanted vertical scrollbar -->
+        <ul class="flex items-center justify-center gap-4 text-white text-sm flex-nowrap overflow-x-auto overflow-y-hidden">
+          {% if user.is_authenticated %}
+            <!-- Authenticated users: full menu -->
+            <li>
+              <a href="{% url 'found:home' %}" class="flex items-center gap-2 px-2 py-2 rounded-md hover:bg-white/10 whitespace-nowrap">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10.5L12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10.5z"></path>
+                </svg>
+                <span class="hidden sm:inline">Home</span>
+              </a>
+            </li>
+
+            <li>
+              <a href="{% url 'found:report_found' %}" class="flex items-center gap-2 px-2 py-2 rounded-md hover:bg-white/10 whitespace-nowrap">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-3-3v6M7 7h10v10H7zM7 3h10l4 4v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path>
+                </svg>
+                <span class="hidden sm:inline">Report Found</span>
+              </a>
+            </li>
+
+            <li>
+              <a href="{% url 'found:search_found' %}" class="flex items-center gap-2 px-2 py-2 rounded-md hover:bg-white/10 whitespace-nowrap">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path>
+                </svg>
+                <span class="hidden sm:inline">Search</span>
+              </a>
+            </li>
+
+            <li>
+              <a href="{% url 'found:my_reports' %}" class="flex items-center gap-2 px-2 py-2 rounded-md hover:bg-white/10 whitespace-nowrap">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 2h6a2 2 0 0 1 2 2v1H7V4a2 2 0 0 1 2-2zM7 8h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8z"></path>
+                </svg>
+                <span class="hidden sm:inline">My Reports</span>
+              </a>
+            </li>
+          {% else %}
+            <!-- Anonymous users: only show Search (keeps UI clean) -->
+            <li>
+              <a href="{% url 'found:search_found' %}" class="flex items-center gap-2 px-2 py-2 rounded-md hover:bg-white/10 whitespace-nowrap">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path>
+                </svg>
+                <span class="hidden sm:inline">Search</span>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+
+      <!-- Right: search input + auth -->
+      <div class="flex items-center gap-3">
+        <!-- hide search until md so nav has room -->
+        <form action="{% url 'found:search_found' %}" method="get" class="hidden md:flex items-center bg-white/10 rounded-full px-3 py-1 w-60 focus-within:ring-2 focus-within:ring-white/30">
+          <svg class="w-5 h-5 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M21 21l-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path>
+          </svg>
+          <input name="q" type="text" placeholder="Search" class="ml-2 bg-transparent placeholder-white/80 text-white outline-none w-full text-sm" />
+        </form>
+
+        <a href="{% url 'found:search_found' %}" class="md:hidden p-2 rounded-md text-white hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path>
+          </svg>
+        </a>
+
+        <div class="flex items-center gap-3">
+          {% if user.is_authenticated %}
+            <span class="hidden sm:inline text-white/90">Hi, {{ user.get_username }}</span>
+            <a href="{% url 'admin:logout' %}" class="bg-white text-#153E8A px-3 py-1 rounded-md font-medium">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="bg-white text-#153E8A px-3 py-1 rounded-md font-medium">Login</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+    <!-- Main content area -->
+    <main class="flex-1 container mx-auto px-4 py-8">
+      {% for message in messages %}
+        <div class="mb-4 p-3 rounded bg-yellow-50 text-yellow-800">{{ message }}</div>
+      {% endfor %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t py-6">
+      <div class="container mx-auto text-center text-sm text-slate-500">© {{ now|date:"Y" }} Lost & Found ZW</div>
+    </footer>
+
+  </body>
+</html>

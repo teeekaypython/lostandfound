@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home — Lost & Found ZW{% endblock %}
+
+{% block content %}
+<!-- HERO with logos absolutely positioned (same line) so header size doesn't change -->
+<section class="relative bg-gradient-to-r from-sky-600 to-indigo-700 text-white rounded-2xl p-6 md:p-10 mb-8 shadow-lg">
+  <div class="max-w-7xl mx-auto">
+
+    {# ABSOLUTE LOGOS: positioned at the top inside the hero and do not affect flow/height #}
+    <!-- LEFT: ZRP logo + small caption -->
+    <div class="absolute left-6 top-6 pointer-events-none flex items-center gap-3">
+      <img src="{% static 'images/ZRP-removebg-preview.png' %}"
+           alt="ZRP Logo"
+           class="h-16 sm:h-16 md:h-16 w-auto object-contain">
+      <div class="text-sm text-yellow-200 font-medium pointer-events-none">
+        In partnership with <span class="font-semibold">ZRP</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: NetOne logo + label -->
+    <div class="absolute right-6 top-6 pointer-events-none">
+      <div class="flex items-center gap-2">
+        <img src="{% static 'images/download__5_-removebg-preview.png' %}"
+             alt="NetOne Logo"
+             class="h-16 sm:h-16 md:h-16 w-auto object-contain">
+        <span class="hidden sm:inline-block text-sm text-sky-100 pointer-events-none">Powered by <span class="font-semibold">NetOne</span></span>
+      </div>
+    </div>
+
+    <!-- Small visual spacer below the logos so content breathes (responsive) -->
+    <div class="h-4 md:h-6"></div>
+
+    <!-- --- Hero content (unchanged flow) --- -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div class="lg:w-3/5">
+        <h1 class="text-4xl lg:text-5xl font-extrabold leading-tight">Zimbabwe Lost &amp; Found Documents</h1>
+        <p class="mt-4 text-sky-100 text-lg">Helping citizens recover their vital documents. Search for found documents in our nationwide database.</p>
+
+        <div class="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+          <a href="{% url 'found:report_found' %}" class="inline-flex items-center gap-3 bg-yellow-400/95 text-indigo-900 px-5 py-3 rounded-lg shadow-md font-semibold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M7 7h10v10H7zM7 3h10l4 4v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path>
+            </svg>
+            Report Found Document
+          </a>
+
+          <form action="{% url 'found:search_found' %}" method="get" class="flex-1 min-w-0">
+            <div class="flex items-center bg-white rounded-lg overflow-hidden shadow-sm">
+              <input name="q" value="" class="flex-1 px-4 py-3 outline-none text-slate-700" placeholder="Search by name, document number, or location...">
+              <button class="bg-indigo-700 text-white px-5 py-3">Search</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Stats Cards (compact) -->
+      <div class="lg:w-2/5 grid grid-cols-2 gap-3">
+        <div class="bg-white/90 text-slate-800 rounded-xl p-3 shadow flex flex-col justify-between">
+          <div class="text-slate-500 text-xs">Documents Found</div>
+          <div class="mt-2 text-2xl font-semibold">{{ counts.found_count }}</div>
+        </div>
+
+        <div class="bg-white/90 text-slate-800 rounded-xl p-3 shadow flex flex-col justify-between">
+          <div class="text-slate-500 text-xs">Awaiting Claim</div>
+          <div class="mt-2 text-2xl font-semibold">{{ counts.available_count }}</div>
+        </div>
+
+        <div class="bg-white/90 text-slate-800 rounded-xl p-3 shadow flex flex-col justify-between">
+          <div class="text-slate-500 text-xs">Successfully Matched</div>
+          <div class="mt-2 text-2xl font-semibold">0</div>
+        </div>
+
+        <div class="bg-white/90 text-slate-800 rounded-xl p-3 shadow flex flex-col justify-between">
+          <div class="text-slate-500 text-xs">Searches</div>
+          <div class="mt-2 text-2xl font-semibold">—</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ACTION CARDS (removed Report Lost, kept Report Found + Search) -->
+<div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <a href="{% url 'found:report_found' %}" class="bg-white rounded-xl p-6 shadow hover:shadow-lg transition">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-500">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M7 7h10v10H7zM7 3h10l4 4v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path>
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-semibold">Report Found Document</h3>
+        <p class="text-sm text-slate-500">Found someone's document? Register it here to help the owner recover it.</p>
+      </div>
+    </div>
+  </a>
+
+  <a href="{% url 'found:search_found' %}" class="bg-white rounded-xl p-6 shadow hover:shadow-lg transition md:col-span-2">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-full bg-sky-50 flex items-center justify-center text-sky-500">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M21 21l-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path>
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-semibold">Search Documents</h3>
+        <p class="text-sm text-slate-500">Search our database of found documents by name, type, or location.</p>
+      </div>
+    </div>
+  </a>
+</div>
+
+{# Removed the "Recently Found Documents" section entirely #}
+
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <aside class="space-y-6 lg:col-span-1">
+    <div class="bg-white rounded-xl p-6 shadow">
+      <h4 class="font-semibold">Site Stats</h4>
+      <p class="text-slate-600 mt-3">Found: <strong>{{ counts.found_count }}</strong><br>Available: <strong>{{ counts.available_count }}</strong></p>
+    </div>
+
+    <div class="bg-white rounded-xl p-6 shadow">
+      <h4 class="font-semibold">Quick Actions</h4>
+      <div class="mt-3 flex flex-col gap-2">
+        <a href="{% url 'found:report_found' %}" class="text-indigo-700">Report Found Document</a>
+      </div>
+    </div>
+  </aside>
+
+  <section class="lg:col-span-2">
+    <!-- Intentionally left as the main content area for search results / other content -->
+    {% block main_section %}{% endblock %}
+  </section>
+</div>
+
+{% endblock %}

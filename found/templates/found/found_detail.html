@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}{{ doc.document_type|default:"Found Document" }} — Lost & Found ZW{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-10">   {# same width as claim page #}
+  <div class="bg-white border border-gray-100 p-6 rounded-b-lg shadow-sm">
+
+    <!-- TOP: document type + icon -->
+    <div class="flex items-center gap-3 mb-4">
+      <!-- Document icon -->
+      <div class="w-12 h-12 rounded-md bg-sky-50 flex items-center justify-center text-sky-600">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M7 7h6l4 4v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M13 7V3"></path>
+        </svg>
+      </div>
+
+      <div>
+        <div class="text-sm text-slate-500">Document Type</div>
+        <div class="text-lg font-semibold text-slate-800">
+          {{ doc_type_display }}
+        </div>
+        {% if doc.document_number %}
+          <div class="text-xs text-slate-400 mt-1">Number: {{ doc.document_number }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- NAME -->
+    <section class="mb-6">
+      <div class="flex items-center gap-3 mb-2">
+        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-7 9a7 7 0 0 1 14 0" />
+        </svg>
+        <h3 class="text-base font-semibold text-slate-700">Name on Document</h3>
+      </div>
+
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <p class="text-lg font-semibold text-slate-800">
+          {{ doc.name_on_document|default:"—" }}
+        </p>
+      </div>
+    </section>
+
+    <!-- DOB -->
+    <section class="mb-6">
+      <div class="flex items-center gap-3 mb-2">
+        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M8 7V3m8 4V3M3 11h18M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/>
+        </svg>
+        <h3 class="text-base font-semibold text-slate-700">Date of Birth</h3>
+      </div>
+
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <p class="text-lg font-semibold text-slate-800">
+          {% if doc.date_of_birth %}
+            {{ doc.date_of_birth|date:"F j, Y" }}
+          {% else %}
+            —
+          {% endif %}
+        </p>
+      </div>
+    </section>
+
+    <!-- CLAIM INFORMATION NOTICE -->
+    <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-md mb-6">
+      <p class="text-sm text-yellow-800">
+        To claim this document, please make a payment to unlock the collection details, including the exact police station and location where the document is being safely held.
+      </p>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="flex items-center gap-4">
+      <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/90 text-emerald-700 text-sm font-medium">
+        {{ doc.status|default:"Available" }}
+      </span>
+
+      <a href="{% url 'found:claim_document' doc.pk %}"
+         class="ml-3 inline-flex items-center px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+        Claim this document
+      </a>
+
+      <a href="{% url 'found:home' %}"
+         class="ml-2 inline-flex items-center px-3 py-2 bg-white text-emerald-700 rounded-md border">
+        Return to Home
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
